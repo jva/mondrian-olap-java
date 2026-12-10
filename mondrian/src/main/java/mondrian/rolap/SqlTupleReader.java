@@ -111,7 +111,6 @@ public class SqlTupleReader implements TupleReader {
    * does not manage to load any more members.
    */
   private int missedMemberCount;
-  private static final String UNION = "union";
   private int emptySets = 0;
   // allow hints by default
   private boolean allowHints = true;
@@ -1033,10 +1032,12 @@ public class SqlTupleReader implements TupleReader {
           selectString.append( prependString );
           selectString.append( pair.left );
           types = pair.right;
+          // PATCH: Use the union operator of the dialect.
+          final String union = unionQuery.getDialect().getUnionDistinctOperator();
           prependString =
             MondrianProperties.instance().GenerateFormattedSql.get()
-              ? Util.nl + UNION + Util.nl
-              : " " + UNION + " ";
+              ? Util.nl + union + Util.nl
+              : " " + union + " ";
         }
       } finally {
         // Restore the original measure member

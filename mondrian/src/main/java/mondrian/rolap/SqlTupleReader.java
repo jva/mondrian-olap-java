@@ -1214,11 +1214,15 @@ public class SqlTupleReader implements TupleReader {
     // PATCH: Apply constraints first so that level tables are added last.
     // Exclude TopCountConstraint because it adds a SUM(...) expression to the SELECT list,
     // which must come after the level columns to preserve column ordering.
+    // Exclude FilterConstraint when the dialect requires a HAVING alias, because its
+    // HAVING clause refers to the alias of a level column, which must exist first.
     boolean prependConstraint = false;
     SqlContextConstraint sqlContextConstraint = constraint instanceof SqlContextConstraint ?
       (SqlContextConstraint) constraint : null;
     if (sqlContextConstraint != null && sqlContextConstraint.isJoinRequired()
-        && !(sqlContextConstraint instanceof RolapNativeTopCount.TopCountConstraint)) {
+        && !(sqlContextConstraint instanceof RolapNativeTopCount.TopCountConstraint)
+        && !(sqlContextConstraint instanceof RolapNativeFilter.FilterConstraint
+          && sqlQuery.getDialect().requiresHavingAlias())) {
       if(aggStar != null) {
         aggStar.getFactTable().addToFrom(sqlQuery, false, false);
         prependConstraint = true;

@@ -432,6 +432,15 @@ describe "CrossJoin" do
             </CubeGrant>
           </SchemaGrant>
         </Role>
+        <Role name="California only">
+          <SchemaGrant access="none">
+            <CubeGrant cube="Sales" access="all">
+              <HierarchyGrant hierarchy="[Store]" access="custom" rollupPolicy="partial">
+                <MemberGrant member="[Store].[USA].[CA]" access="all"/>
+              </HierarchyGrant>
+            </CubeGrant>
+          </SchemaGrant>
+        </Role>
       XML
       calculated_member_xml = <<~XML
         <CalculatedMember name="Schema invalid reference" dimension="Measures">
@@ -473,6 +482,21 @@ describe "CrossJoin" do
       MDX
 
       assert_equal [[131_558, 131_558], [12_202, 12_202]], result.values
+    end
+
+    # In a base cube, the Aggregate of [Store].[USA] fails when the current
+    # measure is the null measure, because the null measure has no aggregator.
+    it "evaluates a measure that refers to an invalid measure with a partial rollup role on a base cube" do
+      @role_olap.role_name = "California only"
+      result = @role_olap.execute <<~MDX
+        WITH MEMBER [Measures].[Invalid reference] AS
+          [Measures].[Unit Sales] + [Measures].[Not existing measure]
+        SELECT {[Measures].[Invalid reference]} ON COLUMNS,
+          NonEmptyCrossJoin({[Product].[All Products], [Product].[Drink]}, [Store].[Store Country].Members) ON ROWS
+        FROM [Sales]
+      MDX
+
+      assert_equal [[74_748], [7_102]], result.values
     end
 
     it "evaluates a measure that refers to an invalid measure through another calculated measure" do

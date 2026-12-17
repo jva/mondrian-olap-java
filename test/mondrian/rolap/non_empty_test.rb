@@ -1698,19 +1698,22 @@ describe "NonEmpty" do
     # Run a first query with default NullMemberRepresentation
     @olap.execute("SELECT FROM [Sales]")
 
-    with_properties(NullMemberRepresentation: "~Missing ", EnableNonEmptyOnAllAxis: true) do
+    begin
+      with_properties(NullMemberRepresentation: "~Missing ", EnableNonEmptyOnAllAxis: true) do
+        Java::MondrianRolap::RolapUtil.reloadNullLiteral
+        result = @olap.execute(
+          "SELECT \n" \
+          "  [Gender].[Gender].MEMBERS ON ROWS\n" \
+          " ,{[Measures].[Unit Sales]} ON COLUMNS\n" \
+          "FROM [Sales]\n" \
+          "WHERE \n" \
+          "  [Store Size in SQFT].[All Store Size in SQFTs].[~Missing ]")
+        refute_nil result
+      end
+    ensure
+      # Restore default null literal
       Java::MondrianRolap::RolapUtil.reloadNullLiteral
-      result = @olap.execute(
-        "SELECT \n" \
-        "  [Gender].[Gender].MEMBERS ON ROWS\n" \
-        " ,{[Measures].[Unit Sales]} ON COLUMNS\n" \
-        "FROM [Sales]\n" \
-        "WHERE \n" \
-        "  [Store Size in SQFT].[All Store Size in SQFTs].[~Missing ]")
-      refute_nil result
     end
-    # Restore default null literal
-    Java::MondrianRolap::RolapUtil.reloadNullLiteral
   end
 
   # Java: NonEmptyTest#testNonEmptyCJWithMultiPositionSlicer

@@ -1388,12 +1388,29 @@ describe "NativizeSetFunDef" do
       "Crossjoin({[Gender].[Gender].[M]}," \
       "[Measures].[Unit Sales])) on 1 " \
       "from Sales"
-    # The Java test has the full SQL for Oracle only.
     fragments = [
       "select customer.country as c0, customer.state_province as c1, customer.city as c2, customer.customer_id as c3",
       "where sales_fact_1997.customer_id = customer.customer_id and (customer.gender = 'm') group by customer.country"
     ]
-    assert_query_sql(mdx1, fragments: fragments)
-    assert_query_sql(mdx2, fragments: fragments)
+    # The Java pattern has the upstream order of the FROM tables. This fork adds
+    # the fact table first (docs/topics/fork-changes.md, section 1.4).
+    oracle =
+      "select \"customer\".\"country\" as \"c0\", \"customer\".\"state_province\" as \"c1\", " \
+      "\"customer\".\"city\" as \"c2\", \"customer\".\"customer_id\" as \"c3\", \"fname\" || ' ' || \"lname\" as \"c4\", " \
+      "\"fname\" || ' ' || \"lname\" as \"c5\", \"customer\".\"gender\" as \"c6\", " \
+      "\"customer\".\"marital_status\" as \"c7\", \"customer\".\"education\" as \"c8\", " \
+      "\"customer\".\"yearly_income\" as \"c9\" " \
+      "from \"sales_fact_1997\" \"sales_fact_1997\", \"customer\" \"customer\" " \
+      "where \"sales_fact_1997\".\"customer_id\" = \"customer\".\"customer_id\" " \
+      "and (\"customer\".\"gender\" = 'M') " \
+      "group by \"customer\".\"country\", \"customer\".\"state_province\", " \
+      "\"customer\".\"city\", \"customer\".\"customer_id\", \"fname\" || ' ' || \"lname\", " \
+      "\"customer\".\"gender\", \"customer\".\"marital_status\", \"customer\".\"education\", " \
+      "\"customer\".\"yearly_income\" " \
+      "order by \"customer\".\"country\" ASC NULLS LAST, " \
+      "\"customer\".\"state_province\" ASC NULLS LAST, \"customer\".\"city\" ASC NULLS LAST, " \
+      "\"fname\" || ' ' || \"lname\" ASC NULLS LAST"
+    assert_query_sql(mdx1, fragments: fragments, oracle: oracle)
+    assert_query_sql(mdx2, fragments: fragments, oracle: oracle)
   end
 end

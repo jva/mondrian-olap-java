@@ -141,29 +141,6 @@ describe "CrossJoin" do
     constructor.newInstance(@cross_join, @resolved_call, nil)
   end
 
-  # Invoke a protected/package-private method via Java reflection.
-  # Searches the class and its superclasses for the method.
-  def invoke_method(object, method_name, param_class_names, *args)
-    class_loader = object.getClass.getClassLoader
-    param_types = param_class_names.map do |name|
-      java.lang.Class.forName(name, true, class_loader)
-    end
-
-    cls = object.getClass
-    method = nil
-    while cls
-      begin
-        method = cls.getDeclaredMethod(method_name, param_types.to_java(java.lang.Class))
-        break
-      rescue java.lang.NoSuchMethodException
-        cls = cls.getSuperclass
-      end
-    end
-
-    method.setAccessible(true)
-    method.invoke(object, *args)
-  end
-
   def root_cause_message(exception)
     cause = exception
     cause = cause.cause while cause.cause && cause.cause != cause
@@ -227,7 +204,7 @@ describe "CrossJoin" do
 
       result = with_locus do
         invoke_method(calc, "makeIterable",
-          %w[mondrian.calc.TupleIterable mondrian.calc.TupleIterable], l4, l3)
+          [Java::MondrianCalc::TupleIterable.java_class] * 2, l4, l3)
       end
       # Iterate within a Locus context since forward() calls Locus.peek()
       actual = with_locus { tuple_iterable_to_s(result) }
@@ -280,7 +257,7 @@ describe "CrossJoin" do
       ) do
         calc = create_calc("CrossJoinIterCalc")
         iterable = invoke_method(calc, "makeIterable",
-          %w[mondrian.calc.TupleIterable mondrian.calc.TupleIterable],
+          [Java::MondrianCalc::TupleIterable.java_class] * 2,
           product_members, gender_members)
         cursor = iterable.tupleCursor
         counter = 0
@@ -307,7 +284,7 @@ describe "CrossJoin" do
     l3 = make_tuple_list(@m3)
     assert_equal "{[k, l], [m, n]}", tuple_iterable_to_s(l3)
 
-    list = invoke_method(calc, "makeList", %w[mondrian.calc.TupleList mondrian.calc.TupleList], l4, l3)
+    list = invoke_method(calc, "makeList", [Java::MondrianCalc::TupleList.java_class] * 2, l4, l3)
     assert_equal "{[U, V, k, l], [U, V, m, n], [W, X, k, l], " \
                  "[W, X, m, n], [Y, Z, k, l], [Y, Z, m, n]}",
                  tuple_iterable_to_s(list)
@@ -373,7 +350,7 @@ describe "CrossJoin" do
     l2 = make_tuple_list(@m4)
     assert_equal "{[U, V], [W, X], [Y, Z]}", tuple_iterable_to_s(l2)
 
-    list = invoke_method(calc, "makeList", %w[mondrian.calc.TupleList mondrian.calc.TupleList], l1, l2)
+    list = invoke_method(calc, "makeList", [Java::MondrianCalc::TupleList.java_class] * 2, l1, l2)
     assert_equal "{[k, l, U, V], [k, l, W, X], [k, l, Y, Z], " \
                  "[m, n, U, V], [m, n, W, X], [m, n, Y, Z]}",
                  tuple_iterable_to_s(list)

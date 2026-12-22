@@ -71,8 +71,7 @@ describe "NonEmpty" do
   # Verifies the number of positions on the last axis with a result limit.
   # Matches Java BatchTestCase.TestCase#run.
   def run_test_case(result_limit, row_count, mdx)
-    Mondrian::OLAP::Connection.flush_schema_cache
-    execute_test_case(@olap, result_limit, row_count, mdx)
+    with_fresh_connection { |olap| execute_test_case(olap, result_limit, row_count, mdx) }
   end
 
   # Verifies that the query gives the same result with the native properties

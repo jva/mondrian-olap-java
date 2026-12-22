@@ -60,16 +60,16 @@ describe "NativizeSetFunDef" do
 
   # Matches Java NativizeSetFunDefTest.checkNotNative: the query without
   # NativizeSet gives the expected result.
-  def check_not_native(mdx)
+  def check_not_nativized(mdx)
     expected = @olap.execute(remove_nativize(mdx))
-    super(row_count_of(expected), mdx, format_result(expected))
+    check_not_native(row_count_of(expected), mdx, format_result(expected))
   end
 
   # Matches Java NativizeSetFunDefTest.checkNative: the query without
   # NativizeSet gives the expected result.
-  def check_native(mdx)
+  def check_nativized(mdx)
     expected = @olap.execute(remove_nativize(mdx))
-    super(0, row_count_of(expected), mdx, format_result(expected))
+    check_native(0, row_count_of(expected), mdx, format_result(expected))
   end
 
   # Parse MDX query and compare the toString() output to verify query rewriting.
@@ -91,7 +91,7 @@ describe "NativizeSetFunDef" do
   # Java: NativizeSetFunDefTest#testIsNoOpWithAggregatesTablesOn
   it "is no-op with aggregates tables on" do
     with_properties(UseAggregates: true) do
-      check_not_native(
+      check_not_nativized(
         "with  member [gender].[agg] as" \
         "  'aggregate({[gender].[gender].members},[measures].[unit sales])'" \
         "select NativizeSet(CrossJoin( " \
@@ -108,7 +108,7 @@ describe "NativizeSetFunDef" do
     #    Quarter: 16 (level * gender cardinality:2)
     #    Month: 48 (level * gender cardinality:2)
     with_properties(NativizeMinThreshold: 17) do
-      check_native(
+      check_nativized(
         "select NativizeSet(" \
         "CrossJoin( " \
         "gender.gender.members, " \
@@ -123,7 +123,7 @@ describe "NativizeSetFunDef" do
   # Java: NativizeSetFunDefTest#testLevelHierarchyLowCardinality
   it "level hierarchy low cardinality is not native" do
     with_properties(NativizeMinThreshold: 50) do
-      check_not_native(
+      check_not_nativized(
         "select NativizeSet(" \
         "CrossJoin( " \
         "gender.gender.members, " \
@@ -138,7 +138,7 @@ describe "NativizeSetFunDef" do
   # Java: NativizeSetFunDefTest#testNamedSetLowCardinality
   it "named set low cardinality is not native" do
     with_properties(NativizeMinThreshold: 2147483647) do
-      check_not_native(
+      check_not_nativized(
         "with " \
         "set [levelMembers] as 'crossjoin( gender.gender.members, " \
         "[marital status].[marital status].members) '" \
@@ -150,7 +150,7 @@ describe "NativizeSetFunDef" do
   # Java: NativizeSetFunDefTest#testCrossjoinWithNamedSetLowCardinality
   it "crossjoin with named set low cardinality is not native" do
     with_properties(NativizeMinThreshold: 2147483647) do
-      check_not_native(
+      check_not_nativized(
         "with " \
         "set [genderMembers] as 'gender.gender.members'" \
         "set [maritalMembers] as '[marital status].[marital status].members'" \
@@ -162,7 +162,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testMeasureInCrossJoinWithTwoDimensions
   it "measure in crossjoin with two dimensions" do
-    check_native(
+    check_nativized(
       "select NativizeSet(" \
       "CrossJoin( " \
       "gender.gender.members, " \
@@ -185,7 +185,7 @@ describe "NativizeSetFunDef" do
       "{[marital status].[marital status].members}" \
       ")) on 0 from sales"
     with_properties(NativizeMaxResults: 0) do
-      check_native(mdx)
+      check_nativized(mdx)
     end
   end
 
@@ -201,7 +201,7 @@ describe "NativizeSetFunDef" do
 
     # Set limit to exact size of result
     with_properties(NativizeMaxResults: 6) do
-      check_native(mdx)
+      check_nativized(mdx)
     end
 
     # The native list doesn't contain the calculated members,
@@ -225,7 +225,7 @@ describe "NativizeSetFunDef" do
       ")) on 0 from sales"
 
     with_properties(NativizeMaxResults: 6) do
-      check_native(mdx)
+      check_nativized(mdx)
     end
 
     # The native list doesn't contain the calculated members,
@@ -241,7 +241,7 @@ describe "NativizeSetFunDef" do
   it "measure and dimension in crossjoin" do
     # There's no crossjoin left after the measure is set aside,
     # so it's not even a candidate for native evaluation.
-    check_not_native(
+    check_not_nativized(
       "select NativizeSet(" \
       "CrossJoin(" \
       "{ measures.[unit sales] }, " \
@@ -252,7 +252,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testDimensionAndMeasureInCrossJoin
   it "dimension and measure in crossjoin" do
-    check_not_native(
+    check_not_nativized(
       "select NativizeSet(" \
       "CrossJoin(" \
       "[marital status].[marital status].members, " \
@@ -263,7 +263,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testAllByAll
   it "all by all" do
-    check_not_native(
+    check_not_nativized(
       "select NativizeSet(" \
       "CrossJoin(" \
       "{ [gender].[all gender] }, " \
@@ -274,7 +274,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testAllByAllByAll
   it "all by all by all" do
-    check_not_native(
+    check_not_nativized(
       "select NativizeSet(" \
       "CrossJoin(" \
       "{ [product].[all products] }, " \
@@ -302,11 +302,11 @@ describe "NativizeSetFunDef" do
       " from [warehouse and sales]"
 
     # setUp sets threshold at zero, so should always be native if possible.
-    check_native(mdx)
+    check_nativized(mdx)
 
     # Set the threshold high; same mdx should no longer be natively evaluated.
     with_properties(NativizeMinThreshold: 200000) do
-      check_not_native(mdx)
+      check_not_nativized(mdx)
     end
   end
 
@@ -316,7 +316,7 @@ describe "NativizeSetFunDef" do
     # argument will normally disable native evaluation but
     # there is a special case in FunUtil.checkNativeCompatible
     # which allows currentmember
-    check_native(
+    check_nativized(
       "with " \
       "member [gender].[x] " \
       "   as 'iif (measures.currentmember is measures.[unit sales], " \
@@ -339,7 +339,7 @@ describe "NativizeSetFunDef" do
   # This fork uses the default measure of the cube in that case
   # (SqlContextConstraint#findVirtualCubeBaseCubes), so the set is native.
   it "only measure is literal" do
-    check_native(
+    check_nativized(
       "with " \
       "member [measures].[cog_oqp_int_t1] as '1', solve_order = 65535 " \
       "select NativizeSet(CrossJoin(" \
@@ -355,7 +355,7 @@ describe "NativizeSetFunDef" do
   it "two literal measures and unit and store sales" do
     # Should be natively evaluated because the unit sales
     # measure will bring in a base cube.
-    check_native(
+    check_nativized(
       "with " \
       "member [measures].[cog_oqp_int_t1] as '1', solve_order = 65535 " \
       "member [measures].[cog_oqp_int_t2] as '2', solve_order = 65535 " \
@@ -379,7 +379,7 @@ describe "NativizeSetFunDef" do
   it "literal measures within parentheses" do
     # The extra parens around the reference to the calculated member should
     # no longer cause native evaluation to be abandoned.
-    check_native(
+    check_nativized(
       "with " \
       "member [measures].[cog_oqp_int_t1] as '1', solve_order = 65535 " \
       "member [measures].[cog_oqp_int_t2] as '2', solve_order = 65535 " \
@@ -402,7 +402,7 @@ describe "NativizeSetFunDef" do
   # Java: NativizeSetFunDefTest#testIsEmptyOnMeasures
   it "isEmpty on measures" do
     # isEmpty doesn't pose a problem for native evaluation.
-    check_native(
+    check_nativized(
       "with " \
       "member [measures].[cog_oqp_int_t1] " \
       "   as 'iif( isEmpty( measures.[unit sales]), 1010,2020)', solve_order = 65535 " \
@@ -423,7 +423,7 @@ describe "NativizeSetFunDef" do
   # Java: NativizeSetFunDefTest#testLagOnMeasures
   it "lag on measures is not native" do
     # Lag function is NOT compatible with native.
-    check_not_native(
+    check_not_nativized(
       "with " \
       "member [measures].[cog_oqp_int_t1] " \
       "   as 'measures.[store sales].lag(1)', solve_order = 65535 " \
@@ -445,7 +445,7 @@ describe "NativizeSetFunDef" do
   # Java: NativizeSetFunDefTest#testLagOnMeasuresWithinParentheses
   it "lag on measures within parentheses is not native" do
     # Lag function disables native eval even when buried in layers of parentheses.
-    check_not_native(
+    check_not_nativized(
       "with " \
       "member [measures].[cog_oqp_int_t1] " \
       "   as 'measures.[store sales].lag(1)', solve_order = 65535 " \
@@ -467,7 +467,7 @@ describe "NativizeSetFunDef" do
   # Java: NativizeSetFunDefTest#testRangeOfMeasures
   it "range of measures is not native" do
     # Range of measures is NOT compatible with native.
-    check_not_native(
+    check_not_nativized(
       "select " \
       "   NativizeSet(CrossJoin(" \
       "      [marital status].[marital status].members, " \
@@ -484,7 +484,7 @@ describe "NativizeSetFunDef" do
   # Java: NativizeSetFunDefTest#testOrderOnMeasures
   it "order on measures is native" do
     # Order function should be compatible with native.
-    check_native(
+    check_nativized(
       "with " \
       "member [measures].[cog_oqp_int_t1] " \
       " as 'aggregate(order({measures.[store sales]}, measures.[store sales]), " \
@@ -505,7 +505,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testLiteralMeasureAndUnitSalesUsingSet
   it "literal measure and unit sales using set" do
-    check_native(
+    check_nativized(
       "with " \
       "member [measures].[cog_oqp_int_t1] as '1', solve_order = 65535 " \
       "member [measures].[cog_oqp_int_t2] as '2', solve_order = 65535 " \
@@ -530,13 +530,13 @@ describe "NativizeSetFunDef" do
   # Java: NativizeSetFunDefTest#testNoSubstitutionsArityOne
   it "no substitutions arity one" do
     # no crossjoin, so not native
-    check_not_native(
+    check_not_nativized(
       "SELECT NativizeSet({Gender.F, Gender.M}) on 0 from sales")
   end
 
   # Java: NativizeSetFunDefTest#testNoSubstitutionsArityTwo
   it "no substitutions arity two" do
-    check_not_native(
+    check_not_nativized(
       "SELECT NativizeSet(CrossJoin(" \
       "{Gender.F, Gender.M}, " \
       "{ [Marital Status].M } " \
@@ -545,7 +545,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testExplicitCurrentMonth
   it "explicit current month" do
-    check_native(
+    check_nativized(
       "SELECT NativizeSet(CrossJoin( " \
       "   { [Time].[Month].currentmember }, " \
       "   Gender.Gender.members )) " \
@@ -555,14 +555,14 @@ describe "NativizeSetFunDef" do
   # Java: NativizeSetFunDefTest#testAcceptsAllDimensionMembersSetAsInput
   it "accepts all dimension members set as input" do
     # no crossjoin, so not native
-    check_not_native(
+    check_not_nativized(
       "SELECT NativizeSet({[Marital Status].[Marital Status].members})" \
       " on 0 from sales")
   end
 
   # Java: NativizeSetFunDefTest#testAcceptsCrossJoinAsInput
   it "accepts crossjoin as input" do
-    check_native(
+    check_nativized(
       "SELECT NativizeSet( CrossJoin({ Gender.F, Gender.M }, " \
       "{[Marital Status].[Marital Status].members})) on 0 from sales")
   end
@@ -572,7 +572,7 @@ describe "NativizeSetFunDef" do
     # In the enumerated marital status values { M, S, S }
     # the second S is clearly redundant, but should be
     # included in the result nonetheless.
-    check_native(
+    check_nativized(
       "SELECT NativizeSet( CrossJoin(" \
       "{ { [Marital Status].M, [Marital Status].S }, " \
       "  { [Marital Status].S } " \
@@ -585,7 +585,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testRedundantEnumMembersMiddle
   it "redundant enum members middle" do
-    check_native(
+    check_nativized(
       "SELECT NativizeSet( CrossJoin(" \
       "{  [Marital Status].[Marital Status].members }," \
       "CrossJoin( " \
@@ -598,7 +598,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testRedundantEnumMembersLast
   it "redundant enum members last" do
-    check_native(
+    check_nativized(
       "SELECT NativizeSet( CrossJoin(" \
       "{  [Marital Status].[Marital Status].members }," \
       "CrossJoin( " \
@@ -611,7 +611,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testRedundantLevelMembersFirst
   it "redundant level members first" do
-    check_native(
+    check_nativized(
       "SELECT NativizeSet( CrossJoin(" \
       "{  [Marital Status].[Marital Status].members, " \
       "   { [Marital Status].[Marital Status].members } " \
@@ -624,7 +624,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testRedundantLevelMembersMiddle
   it "redundant level members middle" do
-    check_native(
+    check_nativized(
       "SELECT NativizeSet( CrossJoin(" \
       "{  [Marital Status].[Marital Status].members }," \
       "CrossJoin( " \
@@ -637,7 +637,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testRedundantLevelMembersLast
   it "redundant level members last" do
-    check_native(
+    check_nativized(
       "SELECT NativizeSet( CrossJoin(" \
       "{  [Marital Status].[Marital Status].members }," \
       "CrossJoin( " \
@@ -650,7 +650,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testNonEmptyNestedCrossJoins
   it "non empty nested crossjoins" do
-    check_native(
+    check_nativized(
       "SELECT " \
       "NativizeSet(CrossJoin(" \
       "{ Gender.F, Gender.M }, " \
@@ -665,7 +665,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testLevelMembersAndAll
   it "level members and all" do
-    check_native(
+    check_nativized(
       "select NativizeSet (" \
       "crossjoin( " \
       "  { gender.gender.members, gender.[all gender] }, " \
@@ -675,7 +675,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testCrossJoinArgInNestedBraces
   it "crossjoin arg in nested braces" do
-    check_native(
+    check_nativized(
       "select NativizeSet (" \
       "crossjoin( " \
       "  { { gender.gender.members } }, " \
@@ -685,7 +685,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testLevelMembersAndAllWhereOrderMatters
   it "level members and all where order matters" do
-    check_native(
+    check_nativized(
       "select NativizeSet (" \
       "crossjoin( " \
       "  { gender.gender.members, gender.[all gender] }, " \
@@ -695,7 +695,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testEnumMembersAndAll
   it "enum members and all" do
-    check_native(
+    check_nativized(
       "select NativizeSet (" \
       "crossjoin( " \
       "  { gender.F, gender.M, gender.[all gender] }, " \
@@ -705,7 +705,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testNativizeWithASetAtTopLevel
   it "nativize with a set at top level" do
-    check_native(
+    check_nativized(
       "WITH" \
       "  MEMBER [Gender].[umg1] AS " \
       "  '([Gender].[gender agg], [Measures].[Unit Sales])', SOLVE_ORDER = 8 " \
@@ -728,7 +728,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testNativizeWithASetAtTopLevel3Levels
   it "nativize with a set at top level 3 levels" do
-    check_native(
+    check_nativized(
       "WITH\n" \
       "MEMBER [Gender].[COG_OQP_INT_umg2] AS 'IIF([Measures].CURRENTMEMBER IS [Measures].[Unit Sales], " \
       "([Gender].[COG_OQP_INT_m5], [Measures].[Unit Sales]), " \
@@ -762,7 +762,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testNativizeWithASetAtTopLevel2
   it "nativize with a set at top level 2" do
-    check_native(
+    check_nativized(
       "WITH" \
       "  MEMBER [Gender].[umg1] AS " \
       "  '([Gender].[gender agg], [Measures].[Unit Sales])', SOLVE_ORDER = 8 " \
@@ -787,7 +787,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testGenderMembersAndAggByMaritalStatus
   it "gender members and agg by marital status" do
-    check_native(
+    check_nativized(
       "with member gender.agg as 'Aggregate( gender.gender.members )' " \
       "select NativizeSet(" \
       "crossjoin( " \
@@ -798,7 +798,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testGenderAggAndMembersByMaritalStatus
   it "gender agg and members by marital status" do
-    check_native(
+    check_nativized(
       "with member gender.agg as 'Aggregate( gender.gender.members )' " \
       "select NativizeSet(" \
       "crossjoin( " \
@@ -809,7 +809,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testGenderAggAndMembersAndAllByMaritalStatus
   it "gender agg and members and all by marital status" do
-    check_native(
+    check_nativized(
       "with member gender.agg as 'Aggregate( gender.gender.members )' " \
       "select NativizeSet(" \
       "crossjoin( " \
@@ -820,7 +820,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testMaritalStatusByGenderMembersAndAgg
   it "marital status by gender members and agg" do
-    check_native(
+    check_nativized(
       "with member gender.agg as 'Aggregate( gender.gender.members )' " \
       "select NativizeSet(" \
       "crossjoin( " \
@@ -831,7 +831,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testMaritalStatusByGenderAggAndMembers
   it "marital status by gender agg and members" do
-    check_native(
+    check_nativized(
       "with member gender.agg as 'Aggregate( gender.gender.members )' " \
       "select NativizeSet(" \
       "crossjoin( " \
@@ -842,7 +842,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testAggWithEnumMembers
   it "agg with enum members" do
-    check_native(
+    check_nativized(
       "with member gender.agg as 'Aggregate( gender.gender.members )' " \
       "select NativizeSet(" \
       "crossjoin( " \
@@ -855,7 +855,7 @@ describe "NativizeSetFunDef" do
   it "crossjoin arg with multiple element types" do
     # Combination of element types: a members function, an
     # explicit enumerated value, an aggregate, and the all level.
-    check_native(
+    check_nativized(
       "with member [gender].agg as 'Aggregate( gender.gender.members )' " \
       "select NativizeSet(" \
       "crossjoin( " \
@@ -868,7 +868,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testProductFamilyMembers
   it "product family members" do
-    check_native(
+    check_nativized(
       "select non empty NativizeSet(" \
       "crossjoin( " \
       "  [product].[product family].members, " \
@@ -878,7 +878,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testNestedCrossJoinWhereAllColsHaveNative
   it "nested crossjoin where all cols have native" do
-    check_native(
+    check_nativized(
       "with " \
       "member gender.agg as 'Aggregate( gender.gender.members )' " \
       "member [marital status].agg as 'Aggregate( [marital status].[marital status].members )' " \
@@ -893,7 +893,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testNestedCrossJoinWhereFirstColumnNonNative
   it "nested crossjoin where first column non native" do
-    check_native(
+    check_nativized(
       "with " \
       "member gender.agg as 'Aggregate( gender.gender.members )' " \
       "member [marital status].agg as 'Aggregate( [marital status].[marital status].members )' " \
@@ -908,7 +908,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testNestedCrossJoinWhereMiddleColumnNonNative
   it "nested crossjoin where middle column non native" do
-    check_native(
+    check_nativized(
       "with " \
       "member gender.agg as 'Aggregate( gender.gender.members )' " \
       "member [marital status].agg as 'Aggregate( [marital status].[marital status].members )' " \
@@ -923,7 +923,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testNestedCrossJoinWhereLastColumnNonNative
   it "nested crossjoin where last column non native" do
-    check_native(
+    check_nativized(
       "with " \
       "member gender.agg as 'Aggregate( gender.gender.members )' " \
       "member [marital status].agg as 'Aggregate( [marital status].[marital status].members )' " \
@@ -939,7 +939,7 @@ describe "NativizeSetFunDef" do
   # Java: NativizeSetFunDefTest#testGenderAggByMaritalStatus
   it "gender agg by marital status is not native" do
     # NativizeSet removes the crossjoin, so not native
-    check_not_native(
+    check_not_nativized(
       "with member gender.agg as 'Aggregate( gender.gender.members )' " \
       "select NativizeSet(" \
       "crossjoin( " \
@@ -951,7 +951,7 @@ describe "NativizeSetFunDef" do
   # Java: NativizeSetFunDefTest#testGenderAggTwiceByMaritalStatus
   it "gender agg twice by marital status is not native" do
     # NativizeSet removes the crossjoin, so not native
-    check_not_native(
+    check_not_nativized(
       "with " \
       "member gender.agg1 as 'Aggregate( { gender.M } )' " \
       "member gender.agg2 as 'Aggregate( { gender.F } )' " \
@@ -964,7 +964,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testSameGenderAggTwiceByMaritalStatus
   it "same gender agg twice by marital status is not native" do
-    check_not_native(
+    check_not_nativized(
       "with " \
       "member gender.agg as 'Aggregate( gender.gender.members )' " \
       "select NativizeSet(" \
@@ -976,7 +976,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testMaritalStatusByGenderAgg
   it "marital status by gender agg is not native" do
-    check_not_native(
+    check_not_nativized(
       "with member gender.agg as 'Aggregate( gender.gender.members )' " \
       "select NativizeSet(" \
       "crossjoin( " \
@@ -987,7 +987,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testMaritalStatusByTwoGenderAggs
   it "marital status by two gender aggs is not native" do
-    check_not_native(
+    check_not_nativized(
       "with " \
       "member gender.agg1 as 'Aggregate( { gender.M } )' " \
       "member gender.agg2 as 'Aggregate( { gender.F } )' " \
@@ -1000,7 +1000,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testMaritalStatusBySameGenderAggTwice
   it "marital status by same gender agg twice is not native" do
-    check_not_native(
+    check_not_nativized(
       "with " \
       "member gender.agg as 'Aggregate( { gender.M } )' " \
       "select NativizeSet(" \
@@ -1012,7 +1012,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testMultipleLevelsOfSameDimInConcatenatedJoins
   it "multiple levels of same dim in concatenated joins" do
-    check_not_native(
+    check_not_nativized(
       "select NativizeSet( {" \
       "CrossJoin(" \
       "  { [Time].[Year].members }," \
@@ -1028,7 +1028,7 @@ describe "NativizeSetFunDef" do
     # Although it's legal MDX, the RolapNativeSet.checkCrossJoinArg
     # can't deal with an arg that contains multiple .members functions
     # at different levels.
-    check_not_native(
+    check_not_nativized(
       "select NativizeSet( {" \
       "CrossJoin(" \
       "  { [Time].[Year].members," \
@@ -1181,7 +1181,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testComplexCrossjoinAggInMiddle
   it "complex crossjoin agg in middle" do
-    check_native(
+    check_nativized(
       "WITH\n" \
       "\tMEMBER [Time].[Time].[COG_OQP_USR_Aggregate(Time Values)] AS " \
       "'IIF([Measures].CURRENTMEMBER IS [Measures].[Unit Sales], ([Time].[1997], [Measures].[Unit Sales]), ([Time].[1997]))',\n" \
@@ -1253,7 +1253,7 @@ describe "NativizeSetFunDef" do
     # The Java test checks the SQL on Access only. This test checks that no
     # native evaluator is used.
     with_properties(NativizeMinThreshold: 10000) do
-      check_not_native(
+      check_not_nativized(
         "select non empty NativizeSet(" \
         "Crossjoin([Gender].[Gender].members,{[Time].[1997]})) on 0 " \
         "from [Warehouse and Sales] " \
@@ -1263,7 +1263,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testCalculatedLevelsDoNotCauseException
   it "calculated levels do not cause exception" do
-    check_not_native(
+    check_not_nativized(
       "SELECT " \
       "  Nativizeset" \
       "  (" \
@@ -1291,12 +1291,12 @@ describe "NativizeSetFunDef" do
       "  {[Measures].[Unit Sales]} ON ROWS " \
       "from [Sales] \n" \
       "where [Time].[1997]"
-    check_not_native(mdx)
+    check_not_nativized(mdx)
   end
 
   # Java: NativizeSetFunDefTest#testAxisWithNamedSetArityOneIsNotNativelyEvaluated
   it "axis with named set arity one is not natively evaluated" do
-    check_not_native(
+    check_not_nativized(
       "with " \
       "set [COG_OQP_INT_s1] as " \
       "'Intersect({[Gender].[Gender].Members}, {[Gender].[Gender].[M]})' " \
@@ -1308,7 +1308,7 @@ describe "NativizeSetFunDef" do
   # Java: NativizeSetFunDefTest#testOneAxisHighAndOneLowGetsNativeEvaluation
   it "one axis high and one low gets native evaluation" do
     with_properties(NativizeMinThreshold: 19) do
-      check_native(
+      check_nativized(
         "select NativizeSet(" \
         "Crossjoin([Gender].[Gender].members," \
         "[Marital Status].[Marital Status].members)) on 0," \
@@ -1320,7 +1320,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testLeafMembersOfParentChildDimensionAreNativelyEvaluated
   it "leaf members of parent child dimension are natively evaluated" do
-    check_native(
+    check_nativized(
       "SELECT" \
       " NON EMPTY " \
       "NativizeSet(Crossjoin(" \
@@ -1337,7 +1337,7 @@ describe "NativizeSetFunDef" do
 
   # Java: NativizeSetFunDefTest#testAggregatedCrossjoinWithZeroMembersInNativeList
   it "aggregated crossjoin with zero members in native list" do
-    check_native(
+    check_nativized(
       "with" \
       " member [gender].[agg] as" \
       "  'aggregate({[gender].[gender].members},[measures].[unit sales])'" \

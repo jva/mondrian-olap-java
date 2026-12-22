@@ -38,6 +38,9 @@ module SchemaHelper
   private
 
   def schema_with_modified_cube(original_schema, cube_name, **elements)
+    unknown_keys = elements.keys - CUBE_ELEMENT_TAGS.keys
+    raise ArgumentError, "Unknown cube elements: #{unknown_keys.join(', ')}" if unknown_keys.any?
+
     schema = original_schema.dup
     cube_start = schema.index("<Cube name=\"#{cube_name}\"") ||
                  schema.index("<VirtualCube name=\"#{cube_name}\"")
@@ -52,7 +55,7 @@ module SchemaHelper
 
       insertion_position = find_first_tag(schema, cube_start, cube_end, config[:tags])
       insertion_position ||= cube_end if config[:fallback_to_end]
-      next unless insertion_position
+      raise ArgumentError, "No place for #{key} in cube '#{cube_name}'" unless insertion_position
 
       schema = schema[0...insertion_position] + fragment + "\n" + schema[insertion_position..]
       cube_end += fragment.length + 1

@@ -222,14 +222,14 @@ describe "CrossJoin" do
       # Build product member list (8 members: Pot Scrubbers and Pots and Pans brands)
       product_members = Java::MondrianCalcImpl::UnaryTupleList.new
       [
-        %w[Product All\ Products Non-Consumable Household Kitchen\ Products Pot\ Scrubbers Cormorant],
-        %w[Product All\ Products Non-Consumable Household Kitchen\ Products Pot\ Scrubbers Denny],
-        %w[Product All\ Products Non-Consumable Household Kitchen\ Products Pot\ Scrubbers Red\ Wing],
-        %w[Product All\ Products Non-Consumable Household Kitchen\ Products Pots\ and\ Pans Cormorant],
-        %w[Product All\ Products Non-Consumable Household Kitchen\ Products Pots\ and\ Pans Denny],
-        %w[Product All\ Products Non-Consumable Household Kitchen\ Products Pots\ and\ Pans High\ Quality],
-        %w[Product All\ Products Non-Consumable Household Kitchen\ Products Pots\ and\ Pans Red\ Wing],
-        %w[Product All\ Products Non-Consumable Household Kitchen\ Products Pots\ and\ Pans Sunset]
+        %w(Product All\ Products Non-Consumable Household Kitchen\ Products Pot\ Scrubbers Cormorant),
+        %w(Product All\ Products Non-Consumable Household Kitchen\ Products Pot\ Scrubbers Denny),
+        %w(Product All\ Products Non-Consumable Household Kitchen\ Products Pot\ Scrubbers Red\ Wing),
+        %w(Product All\ Products Non-Consumable Household Kitchen\ Products Pots\ and\ Pans Cormorant),
+        %w(Product All\ Products Non-Consumable Household Kitchen\ Products Pots\ and\ Pans Denny),
+        %w(Product All\ Products Non-Consumable Household Kitchen\ Products Pots\ and\ Pans High\ Quality),
+        %w(Product All\ Products Non-Consumable Household Kitchen\ Products Pots\ and\ Pans Red\ Wing),
+        %w(Product All\ Products Non-Consumable Household Kitchen\ Products Pots\ and\ Pans Sunset)
       ].each do |path|
         member = lookup_member(*path)
         refute_nil member, "Member #{path.inspect} not found"

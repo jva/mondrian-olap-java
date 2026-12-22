@@ -81,7 +81,7 @@ describe "NonEmpty" do
   # EnableNativeTopCount when it is created, so the non-native run also
   # disables the native registry of the schema.
   def verify_same_native_and_not(mdx, message, olap: @olap)
-    native_properties = %i[EnableNativeCrossJoin EnableNativeFilter EnableNativeNonEmpty EnableNativeTopCount]
+    native_properties = %i(EnableNativeCrossJoin EnableNativeFilter EnableNativeNonEmpty EnableNativeTopCount)
     native_result = with_properties(**native_properties.to_h { |name| [name, true] }) { format_result(olap.execute(mdx)) }
     registry = get_native_registry(olap)
     registry_enabled = native_enabled?(registry)
@@ -123,7 +123,7 @@ describe "NonEmpty" do
   # Matches Java BatchTestCase.clearAndHardenCache.
   def clear_and_harden_cache(helper)
     smart_cache = Java::MondrianRolapCache::SmartCache.java_class
-    %w[mapLevelToMembers mapMemberToChildren mapParentToNamedChildren].each do |name|
+    %w(mapLevelToMembers mapMemberToChildren mapParentToNamedChildren).each do |name|
       invoke_method(private_field(helper, name), "setCache", [smart_cache], Java::MondrianRolapCache::HardSmartCache.new)
     end
     private_field(helper, "mapKeyToMember").clear

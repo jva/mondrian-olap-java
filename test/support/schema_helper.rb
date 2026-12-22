@@ -10,10 +10,10 @@ module SchemaHelper
   # Elements without an existing tag (calculated members, named sets) fall back
   # to inserting before the closing </Cube> tag.
   CUBE_ELEMENT_TAGS = {
-    dimensions:         {tags: %w[Dimension DimensionUsage], fallback_to_end: false},
-    measures:           {tags: %w[Measure VirtualCubeMeasure], fallback_to_end: false},
-    calculated_members: {tags: %w[CalculatedMember], fallback_to_end: true},
-    named_sets:         {tags: %w[NamedSet], fallback_to_end: true}
+    dimensions:         {tags: %w(Dimension DimensionUsage), fallback_to_end: false},
+    measures:           {tags: %w(Measure VirtualCubeMeasure), fallback_to_end: false},
+    calculated_members: {tags: %w(CalculatedMember), fallback_to_end: true},
+    named_sets:         {tags: %w(NamedSet), fallback_to_end: true}
   }.freeze
 
   # Create a connection with a modified FoodMart schema.

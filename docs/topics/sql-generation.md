@@ -233,6 +233,7 @@ consults. The most consequential methods, by concern:
 | Alias rules | `requiresGroupByAlias`, `requiresOrderByAlias`, `allowsOrderByAlias`, `requiresHavingAlias`, `allowsSelectNotInGroupBy` |
 | Ordering | `generateOrderItem` (ASC/DESC with NULLS FIRST/LAST emulation), `requiresUnionOrderByOrdinal`, `requiresUnionOrderByExprToBeInSelectClause` |
 | Aggregation features | `allowsCountDistinct`, `allowsMultipleCountDistinct`, `allowsCountDistinctWithOtherAggs`, `allowsMultipleDistinctSqlMeasures`, `allowsCompoundCountDistinct`, `supportsGroupingSets`, `supportsGroupByExpressions` |
+| Set operations | `getUnionDistinctOperator` (`union`, or `union distinct` on ClickHouse) |
 | IN-list features | `supportsUnlimitedValueList` (IN-list length cap), `supportsMultiValueInExpr` (tuple IN) |
 | Result reading | `getType(ResultSetMetaData, i)` → `SqlStatement.Type` per column, `supportsResultSetConcurrency`, `getMaxColumnNameLength` |
 | Misc | `getDatabaseProduct`, `generateInline` (inline-table SQL), `generateRegularExpression` / `allowsRegularExpressionInWhereClause`, `getStatisticsProviders`, `appendHintsAfterFromClause` |

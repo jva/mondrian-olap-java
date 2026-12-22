@@ -455,7 +455,7 @@ public class Main extends TestSuite {
       if ( testNonEmpty ) {
         addTest( suite, FilterTest.class );
       } else {
-        logger.warn( "skipping NonEmptyTests" );
+        logger.warn( "skipping FilterTest" );
       }
 
       addTest( suite, FastBatchingCellReaderTest.class );

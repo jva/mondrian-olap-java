@@ -34,8 +34,8 @@ class NonEmptyLogEventCapture < Java::OrgApacheLoggingLog4jCoreAppender::Abstrac
   end
 end
 
-STORE_TYPE_LEVEL = "[Store Type].[Store Type]"
-EDUCATION_LEVEL_LEVEL = "[Education Level].[Education Level]"
+NON_EMPTY_STORE_TYPE_LEVEL = "[Store Type].[Store Type]"
+NON_EMPTY_EDUCATION_LEVEL_LEVEL = "[Education Level].[Education Level]"
 
 # Java: mondrian/rolap/NonEmptyTest.java
 describe "NonEmpty" do
@@ -3396,7 +3396,7 @@ describe "NonEmpty" do
     check_native(
       0, 20,
       "select non empty {CrossJoin({[Store].[Store Name].members}, " \
-      "                        {{#{STORE_TYPE_LEVEL}.members}})}" \
+      "                        {{#{NON_EMPTY_STORE_TYPE_LEVEL}.members}})}" \
       "                         on rows, " \
       "{[Measures].[Store Sqft]} on columns " \
       "from [Store]")
@@ -3855,7 +3855,7 @@ describe "NonEmpty" do
       "            crossjoin(" \
       "                {[Product].[All Products].[Drink].[*SUBTOTAL_MEMBER_SEL~SUM], " \
       "                    [Product].[All Products].[Non-Consumable].[*SUBTOTAL_MEMBER_SEL~SUM]}, " \
-      "                #{EDUCATION_LEVEL_LEVEL}.Members), " \
+      "                #{NON_EMPTY_EDUCATION_LEVEL_LEVEL}.Members), " \
       "            {[Customers].[All Customers].[USA].[CA].[*SUBTOTAL_MEMBER_SEL~SUM], " \
       "                [Customers].[All Customers].[USA].[OR].[*SUBTOTAL_MEMBER_SEL~SUM], " \
       "                [Customers].[All Customers].[USA].[WA].[*SUBTOTAL_MEMBER_SEL~SUM]}), " \
@@ -3901,7 +3901,7 @@ describe "NonEmpty" do
       "        {[Customers].[All Customers].[Mexico].[*SUBTOTAL_MEMBER_SEL~SUM], " \
       "            [Customers].[All Customers].[Canada].[*SUBTOTAL_MEMBER_SEL~SUM], " \
       "            [Customers].[All Customers].[USA].[*SUBTOTAL_MEMBER_SEL~SUM]}, " \
-      "        #{EDUCATION_LEVEL_LEVEL}.Members) " \
+      "        #{NON_EMPTY_EDUCATION_LEVEL_LEVEL}.Members) " \
       "    on rows " \
       "from [Sales]")
   end
@@ -4322,7 +4322,7 @@ describe "NonEmpty" do
     check_native(5, 5,
       "select " \
       "{[Measures].[Unit Sales]} on columns, " \
-      "NonEmptyCrossJoin(#{EDUCATION_LEVEL_LEVEL}.Members, " \
+      "NonEmptyCrossJoin(#{NON_EMPTY_EDUCATION_LEVEL_LEVEL}.Members, " \
       "{[Time].[1997].[Q1], [Time].[1998].[Q2]}) on rows from Sales")
   end
 
@@ -4331,7 +4331,7 @@ describe "NonEmpty" do
     check_native(50, 15,
       "select " \
       "{[Measures].[Unit Sales]} on columns, " \
-      "NonEmptyCrossJoin(#{EDUCATION_LEVEL_LEVEL}.Members, " \
+      "NonEmptyCrossJoin(#{NON_EMPTY_EDUCATION_LEVEL_LEVEL}.Members, " \
       "{[Time].[1997].[Q1], [Time].[1997].[Q2], [Time].[1997].[Q3], " \
       "[Time].[1998].[Q1], [Time].[1998].[Q2], [Time].[1998].[Q3]})" \
       "on rows from Sales")
@@ -4342,7 +4342,7 @@ describe "NonEmpty" do
     check_native(10, 10,
       "select " \
       "{[Measures].[Unit Sales]} on columns, " \
-      "NonEmptyCrossJoin(#{EDUCATION_LEVEL_LEVEL}.Members, " \
+      "NonEmptyCrossJoin(#{NON_EMPTY_EDUCATION_LEVEL_LEVEL}.Members, " \
       "{[Store].[All Stores].[USA].[CA].[Beverly Hills], " \
       "[Store].[All Stores].[USA].[CA].[San Francisco]}) " \
       "on rows from Sales")
@@ -4353,7 +4353,7 @@ describe "NonEmpty" do
     check_native(10, 10,
       "select " \
       "{[Measures].[Unit Sales]} on columns, " \
-      "NonEmptyCrossJoin(#{EDUCATION_LEVEL_LEVEL}.Members, " \
+      "NonEmptyCrossJoin(#{NON_EMPTY_EDUCATION_LEVEL_LEVEL}.Members, " \
       "{[Store].[All Stores].[USA].[CA].[Beverly Hills].[Store 6], " \
       "[Store].[All Stores].[USA].[WA].[Bellingham].[Store 2]}) " \
       "on rows from Sales")
@@ -4364,7 +4364,7 @@ describe "NonEmpty" do
     check_native(10, 10,
       "select " \
       "{[Measures].[Unit Sales]} on columns, " \
-      "NonEmptyCrossJoin(#{EDUCATION_LEVEL_LEVEL}.Members, " \
+      "NonEmptyCrossJoin(#{NON_EMPTY_EDUCATION_LEVEL_LEVEL}.Members, " \
       "{[Product].[All Products].[Drink].[Alcoholic Beverages], " \
       "[Product].[All Products].[Food].[Breakfast Foods]}) " \
       "on rows from Sales")
@@ -4402,7 +4402,7 @@ describe "NonEmpty" do
       "Set [*NATIVE_MEMBERS_Store] as 'Generate([*NATIVE_CJ_SET], {[Store].CurrentMember})' " \
       "Set [*METRIC_MEMBERS_Store] as 'Generate([*METRIC_CJ_SET], {[Store].CurrentMember})' " \
       "Set [*BASE_MEMBERS_Measures] as '{[Measures].[Store Sales],[Measures].[Unit Sales]}' " \
-      "Set [*BASE_MEMBERS_Education Level] as '#{EDUCATION_LEVEL_LEVEL}" \
+      "Set [*BASE_MEMBERS_Education Level] as '#{NON_EMPTY_EDUCATION_LEVEL_LEVEL}" \
       ".Members' " \
       "Set [*NATIVE_MEMBERS_Education Level] as 'Generate([*NATIVE_CJ_SET], {[Education Level].CurrentMember})' " \
       "Set [*METRIC_MEMBERS_Education Level] as 'Generate([*METRIC_CJ_SET], {[Education Level].CurrentMember})' " \
@@ -4429,7 +4429,7 @@ describe "NonEmpty" do
     check_native(0, 1,
       "With " \
       "Set BM_PRODUCT as '{[Product].[All Products].[Drink]}' " \
-      "Set BM_EDU as '#{EDUCATION_LEVEL_LEVEL}.Members' " \
+      "Set BM_EDU as '#{NON_EMPTY_EDUCATION_LEVEL_LEVEL}.Members' " \
       "Set BM_GENDER as '{[Gender].[Gender].[M]}' " \
       "Set NECJ_SET as 'NonEmptyCrossJoin(BM_GENDER, NonEmptyCrossJoin(BM_EDU,BM_PRODUCT))' " \
       "Set GM_PRODUCT as 'Generate(NECJ_SET, {[Product].CurrentMember})' " \

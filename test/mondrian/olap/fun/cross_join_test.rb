@@ -38,7 +38,7 @@ describe "CrossJoin" do
 
   # Mock Member implementation equivalent to Java's TestMember.
   # Implements the mondrian.olap.Member interface with minimal stubs.
-  MockMember = Class.new do
+  CrossJoinMockMember = Class.new do
     include Java::MondrianOlap::Member
 
     def initialize(identifier)
@@ -68,7 +68,7 @@ describe "CrossJoin" do
   end
 
   def make_mock_member(identifier)
-    MockMember.new(identifier)
+    CrossJoinMockMember.new(identifier)
   end
 
   # Build a NullFunDef (equivalent to CrossJoinTest.NullFunDef in Java).
@@ -148,7 +148,7 @@ describe "CrossJoin" do
   end
 
   # Execute a block within a Mondrian Locus context (required for CrossJoinIterCalc iteration).
-  # Optionally accepts a custom Execution object (e.g., CountingExecution for call tracking).
+  # Optionally accepts a custom Execution object (e.g., CrossJoinCountingExecution for call tracking).
   def with_locus(execution: nil)
     connection = @olap.raw_mondrian_connection
     statement = connection.getInternalStatement
@@ -162,7 +162,7 @@ describe "CrossJoin" do
 
   # Subclass of Execution that counts checkCancelOrTimeout calls.
   # Replaces Mockito's spy() + verify() pattern from the Java test.
-  CountingExecution = Class.new(Java::MondrianServer::Execution) do
+  CrossJoinCountingExecution = Class.new(Java::MondrianServer::Execution) do
     def initialize(statement, timeout)
       super
       @check_count = java.util.concurrent.atomic.AtomicInteger.new(0)
@@ -247,7 +247,7 @@ describe "CrossJoin" do
 
       # Create a counting execution to track checkCancelOrTimeout calls
       statement = gender_result.getQuery.getStatement
-      counting_execution = CountingExecution.new(statement, 0)
+      counting_execution = CrossJoinCountingExecution.new(statement, 0)
 
       assert_equal 0, counting_execution.check_count
 

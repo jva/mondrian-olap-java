@@ -141,12 +141,6 @@ describe "CrossJoin" do
     constructor.newInstance(@cross_join, @resolved_call, nil)
   end
 
-  def root_cause_message(exception)
-    cause = exception
-    cause = cause.cause while cause.cause && cause.cause != cause
-    cause.message
-  end
-
   # Execute a block within a Mondrian Locus context (required for CrossJoinIterCalc iteration).
   # Optionally accepts a custom Execution object (e.g., CrossJoinCountingExecution for call tracking).
   def with_locus(execution: nil)
@@ -388,8 +382,7 @@ describe "CrossJoin" do
                    "Union({[Gender].CurrentMember}, [Gender].Children), " \
                    "Union({[Product].CurrentMember}, [Product].[Brand Name].Members)))"
       mdx = "SELECT {#{expression}} ON 0 FROM [Sales]"
-      error = assert_raises(Mondrian::OLAP::Error) { @olap.execute(mdx) }
-      assert_match(/result \(1,539\) exceeded limit \(1,000\)/, root_cause_message(error))
+      assert_query_raises @olap, mdx, /result \(1,539\) exceeded limit \(1,000\)/
     end
   end
 
@@ -424,7 +417,7 @@ describe "CrossJoin" do
           <Formula>[Measures].[Unit Sales] + [Measures].[Not existing measure]</Formula>
         </CalculatedMember>
       XML
-      catalog_xml = File.read(CATALOG_FILE)
+      catalog_xml = SchemaHelper::FOODMART_SCHEMA
         .sub("</VirtualCube>", "#{calculated_member_xml}</VirtualCube>")
         .sub("</Schema>", "#{role_xml}</Schema>")
 

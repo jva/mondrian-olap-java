@@ -595,9 +595,7 @@ describe "NonEmpty" do
 
   # Java: NonEmptyTest#testCalcMemberWithNonEmptyCrossJoin
   it "calc member with non empty cross join" do
-    Mondrian::OLAP::Connection.flush_schema_cache
-    olap = Mondrian::OLAP::Connection.create(CONNECTION_PARAMS)
-    begin
+    with_fresh_connection do |olap|
       result = olap.execute(
         "with member [Measures].[CustomerCount] as \n" \
         "'Count(CrossJoin({[Product].[All Products]}, [Customers].[Name].Members))'\n" \
@@ -609,8 +607,6 @@ describe "NonEmpty" do
       # we expect 10281 customers, although there are only 20 non-empty ones
       cell_value = result.formatted_values.flatten.first
       assert_equal "10,281", cell_value
-    ensure
-      olap.close
     end
   end
 
@@ -1015,9 +1011,7 @@ describe "NonEmpty" do
   # Java: NonEmptyTest#testIndependentSlicerMemberNonNative
   it "independent slicer member non native" do
     with_properties(EnableNativeCrossJoin: false) do
-      Mondrian::OLAP::Connection.flush_schema_cache
-      olap = Mondrian::OLAP::Connection.create(CONNECTION_PARAMS)
-      begin
+      with_fresh_connection do |olap|
         assert_query_returns olap,
           "with set [p] as '[Product].[Product Family].members' " \
           "set [s] as '[Store].[Store Country].members' " \
@@ -1036,8 +1030,6 @@ describe "NonEmpty" do
             Row #0:#{' '}
             Row #0:#{' '}
           RESULT
-      ensure
-        olap.close
       end
     end
   end
@@ -1045,9 +1037,7 @@ describe "NonEmpty" do
   # Java: NonEmptyTest#testIndependentSlicerMemberNative
   it "independent slicer member native" do
     with_properties(EnableNativeCrossJoin: true) do
-      Mondrian::OLAP::Connection.flush_schema_cache
-      olap = Mondrian::OLAP::Connection.create(CONNECTION_PARAMS)
-      begin
+      with_fresh_connection do |olap|
         assert_query_returns olap,
           "with set [p] as '[Product].[Product Family].members' " \
           "set [s] as '[Store].[Store Country].members' " \
@@ -1066,8 +1056,6 @@ describe "NonEmpty" do
             Row #0:#{' '}
             Row #0:#{' '}
           RESULT
-      ensure
-        olap.close
       end
     end
   end
@@ -1075,9 +1063,7 @@ describe "NonEmpty" do
   # Java: NonEmptyTest#testDependentSlicerMemberNonNative
   it "dependent slicer member non native" do
     with_properties(EnableNativeCrossJoin: false) do
-      Mondrian::OLAP::Connection.flush_schema_cache
-      olap = Mondrian::OLAP::Connection.create(CONNECTION_PARAMS)
-      begin
+      with_fresh_connection do |olap|
         assert_query_returns olap,
           "with set [p] as '[Product].[Product Family].members' " \
           "set [s] as '[Store].[Store Country].members' " \
@@ -1090,8 +1076,6 @@ describe "NonEmpty" do
             {[Time].[1998]}
             Axis #1:
           RESULT
-      ensure
-        olap.close
       end
     end
   end
@@ -1099,9 +1083,7 @@ describe "NonEmpty" do
   # Java: NonEmptyTest#testDependentSlicerMemberNative
   it "dependent slicer member native" do
     with_properties(EnableNativeCrossJoin: true) do
-      Mondrian::OLAP::Connection.flush_schema_cache
-      olap = Mondrian::OLAP::Connection.create(CONNECTION_PARAMS)
-      begin
+      with_fresh_connection do |olap|
         assert_query_returns olap,
           "with set [p] as '[Product].[Product Family].members' " \
           "set [s] as '[Store].[Store Country].members' " \
@@ -1114,8 +1096,6 @@ describe "NonEmpty" do
             {[Time].[1998]}
             Axis #1:
           RESULT
-      ensure
-        olap.close
       end
     end
   end
@@ -3191,9 +3171,7 @@ describe "NonEmpty" do
           "group by `product_class`.`product_family` " \
           "order by ISNULL(`c0`) ASC, `c0` ASC")
 
-      Mondrian::OLAP::Connection.flush_schema_cache
-      olap = Mondrian::OLAP::Connection.create(CONNECTION_PARAMS)
-      begin
+      with_fresh_connection do |olap|
         # Note that returns an extra member, [Product].[Drink].[Baking Goods]
         assert_query_returns olap,
           "select [Product].[Drink].Children on 0\n" \
@@ -3269,8 +3247,6 @@ describe "NonEmpty" do
           "Row #0: 24,597\n" \
           "Row #1: 191,940\n" \
           "Row #2: 50,236\n"
-      ensure
-        olap.close
       end
     end
   end
@@ -3312,11 +3288,7 @@ describe "NonEmpty" do
         </VirtualCube>
       </Schema>
     XML
-    Mondrian::OLAP::Connection.flush_schema_cache
-    params = CONNECTION_PARAMS.merge(catalog_content: custom_schema)
-    params.delete(:catalog)
-    olap = Mondrian::OLAP::Connection.create(params)
-    begin
+    with_fresh_connection(CONNECTION_PARAMS.except(:catalog).merge(catalog_content: custom_schema)) do |olap|
       assert_query_returns olap,
         "select " \
         " [Measures].[Unit Sales] on COLUMNS, " \
@@ -3333,8 +3305,6 @@ describe "NonEmpty" do
         "Row #0: 74,748\n" \
         "Row #1: 67,659\n" \
         "Row #2: 124,366\n"
-    ensure
-      olap.close
     end
   end
 

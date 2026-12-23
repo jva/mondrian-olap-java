@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 module SchemaHelper
-  FOODMART_SCHEMA = File.read(
-    File.join(File.expand_path('../..', __dir__), 'demo/FoodMart.xml')
-  )
+  FOODMART_SCHEMA = File.read(CATALOG_FILE)
 
   # Insertion points for each element type within a cube definition.
   # Each entry maps to the XML tags to insert before, in order of precedence.

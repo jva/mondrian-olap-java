@@ -58,14 +58,10 @@ module SqlCapture
   end
 
   def capture_sql_on_fresh_connection(mdx, catalog, role = nil)
-    Mondrian::OLAP::Connection.flush_schema_cache
     params = catalog ? CONNECTION_PARAMS.except(:catalog).merge(catalog_content: catalog) : CONNECTION_PARAMS
-    olap = Mondrian::OLAP::Connection.create(params)
-    olap.role_name = role if role
-    begin
+    with_fresh_connection(params) do |olap|
+      olap.role_name = role if role
       capture_sql { olap.execute(mdx) }
-    ensure
-      olap.close
     end
   end
 

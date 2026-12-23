@@ -267,7 +267,8 @@ capabilities from JDBC metadata and holds the default JDBC-type →
 
 - `AccessDialect` — Microsoft Access (JET); `ClickHouseDialect` — ClickHouse,
   added entirely in this fork (fork PATCH): backslash-aware string literals,
-  tuple IN support, and a `CLICKHOUSE` `DatabaseProduct`.
+  tuple IN support, `union distinct` as the union operator, and a `CLICKHOUSE`
+  `DatabaseProduct`.
 - `Db2Dialect` — IBM DB2; `Db2OldAs400Dialect` — legacy DB2/AS400 (extends it).
 - `DerbyDialect` — Apache Derby; `FirebirdDialect` — Firebird;
   `GoogleBigQueryDialect` — Google BigQuery; `HsqldbDialect` — HSQLDB.

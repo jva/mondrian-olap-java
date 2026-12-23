@@ -3064,7 +3064,7 @@ describe "NonEmpty" do
       "non empty {[Measures].[unit sales Male], [Measures].[unit sales Married]} on 0, " \
       "non empty [Customers].[name].members on 1 " \
       "from Sales",
-      fragments: ["select customer.country as c0", "(customer.gender in ('m', 'f'))"],
+      fragments: ["select customer.country as c0", "(customer.gender = 'm')"],
       negative: true)
   end
 
